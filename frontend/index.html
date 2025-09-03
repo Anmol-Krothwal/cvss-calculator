@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <title>CVSS 3.1 Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">🛡️ <b>CVSS 3.1 Calculator</b></div>
+    <div class="nav-actions">
+      <button class="ghost" title="Toggle theme (T)" onclick="toggleTheme()">🌗 Theme</button>
+      <button class="ghost" title="Reset (R)" onclick="resetAll()">↺ Reset</button>
+      <button class="ghost" title="Copy vector (C)" onclick="copyVector()">📋 Vector</button>
+      <button class="ghost" title="Copy permalink (P)" onclick="copyPermalink()">🔗 Permalink</button>
+      <button class="ghost" title="Export JSON" onclick="exportJSON()">⬇️ JSON</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="scorecard card">
+      <div class="scoreline">
+        <div class="gauge">
+          <div id="gaugeFill" class="gauge-fill"></div>
+          <div class="gauge-center">
+            <div id="score" class="score">0.0</div>
+            <button id="severity" class="severity none" onclick="openLegend()">None</button>
+          </div>
+        </div>
+        <div class="score-meta">
+          <div class="kv"><span>Base</span><b id="baseVal">0.0</b></div>
+          <div class="kv"><span>Temporal</span><b id="tempVal">0.0</b></div>
+          <div class="kv"><span>Environmental</span><b id="envVal">0.0</b></div>
+        </div>
+      </div>
+
+      <div class="vector-row">
+        <input id="vectorInput" type="text" placeholder="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H (paste to load)" />
+        <button onclick="loadVectorFromInput()">Load</button>
+      </div>
+
+      <div class="samples">
+        <span class="lbl">Samples:</span>
+        <button class="chip" onclick="loadSample('CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H')">Critical (S:C)</button>
+        <button class="chip" onclick="loadSample('CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H')">High RCE</button>
+        <button class="chip" onclick="loadSample('CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:L/I:L/A:N')">Medium XSS</button>
+        <button class="chip" onclick="loadSample('CVSS:3.1/AV:P/AC:H/PR:H/UI:N/S:U/C:N/I:N/A:L')">Low DoS</button>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="base" onclick="openTab(this)" title="1">Base</button>
+      <button class="tab" data-tab="temporal" onclick="openTab(this)" title="2">Temporal</button>
+      <button class="tab" data-tab="env" onclick="openTab(this)" title="3">Environmental</button>
+    </div>
+
+    <!-- BASE -->
+    <section id="tab-base" class="card tabpane active">
+      <div class="grid">
+        <div class="field">
+          <h4>Attack Vector (AV) <i class="tip" data-tip="How the attack is delivered. Network is worst (remote).">?</i></h4>
+          <div class="pills" data-m="AV">
+            <button data-v="N">Network</button>
+            <button data-v="A">Adjacent</button>
+            <button data-v="L">Local</button>
+            <button data-v="P">Physical</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Attack Complexity (AC) <i class="tip" data-tip="Conditions beyond attacker control. Low = easier.">?</i></h4>
+          <div class="pills" data-m="AC">
+            <button data-v="L">Low</button>
+            <button data-v="H">High</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Privileges Required (PR) <i class="tip" data-tip="Level of privileges needed. None is worst.">?</i></h4>
+          <div class="pills" data-m="PR">
+            <button data-v="N">None</button>
+            <button data-v="L">Low</button>
+            <button data-v="H">High</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>User Interaction (UI) <i class="tip" data-tip="Does a user need to do anything?">?</i></h4>
+          <div class="pills" data-m="UI">
+            <button data-v="N">None</button>
+            <button data-v="R">Required</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Scope (S) <i class="tip" data-tip="Can it affect other components? Changed increases score.">?</i></h4>
+          <div class="pills" data-m="S">
+            <button data-v="U">Unchanged</button>
+            <button data-v="C">Changed</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Confidentiality (C)</h4>
+          <div class="pills" data-m="C">
+            <button data-v="H">High</button>
+            <button data-v="L">Low</button>
+            <button data-v="N">None</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Integrity (I)</h4>
+          <div class="pills" data-m="I">
+            <button data-v="H">High</button>
+            <button data-v="L">Low</button>
+            <button data-v="N">None</button>
+          </div>
+        </div>
+        <div class="field">
+          <h4>Availability (A)</h4>
+          <div class="pills" data-m="A">
+            <button data-v="H">High</button>
+            <button data-v="L">Low</button>
+            <button data-v="N">None</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPORAL -->
+    <section id="tab-temporal" class="card tabpane">
+      <div class="grid">
+        <div class="field"><h4>Exploit Code Maturity (E)</h4>
+          <div class="pills" data-m="E">
+            <button data-v="X">Not Defined</button>
+            <button data-v="U">Unproven</button>
+            <button data-v="P">Proof-of-Concept</button>
+            <button data-v="F">Functional</button>
+            <button data-v="H">High</button>
+          </div>
+        </div>
+        <div class="field"><h4>Remediation Level (RL)</h4>
+          <div class="pills" data-m="RL">
+            <button data-v="X">Not Defined</button>
+            <button data-v="O">Official Fix</button>
+            <button data-v="T">Temporary Fix</button>
+            <button data-v="W">Workaround</button>
+            <button data-v="U">Unavailable</button>
+          </div>
+        </div>
+        <div class="field"><h4>Report Confidence (RC)</h4>
+          <div class="pills" data-m="RC">
+            <button data-v="X">Not Defined</button>
+            <button data-v="U">Unknown</button>
+            <button data-v="R">Reasonable</button>
+            <button data-v="C">Confirmed</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENVIRONMENTAL -->
+    <section id="tab-env" class="card tabpane">
+      <p class="hint">Tune for your environment. “ND” = Not Defined (uses Base).</p>
+      <div class="grid">
+        <div class="field"><h4>CR</h4><div class="pills" data-m="CR"><button data-v="X">ND</button><button data-v="L">Low</button><button data-v="M">Med</button><button data-v="H">High</button></div></div>
+        <div class="field"><h4>IR</h4><div class="pills" data-m="IR"><button data-v="X">ND</button><button data-v="L">Low</button><button data-v="M">Med</button><button data-v="H">High</button></div></div>
+        <div class="field"><h4>AR</h4><div class="pills" data-m="AR"><button data-v="X">ND</button><button data-v="L">Low</button><button data-v="M">Med</button><button data-v="H">High</button></div></div>
+        <div class="field"><h4>MS</h4><div class="pills" data-m="MS"><button data-v="X">ND</button><button data-v="U">Unchanged</button><button data-v="C">Changed</button></div></div>
+        <div class="field"><h4>MAV</h4><div class="pills" data-m="MAV"><button data-v="X">ND</button><button data-v="N">N</button><button data-v="A">A</button><button data-v="L">L</button><button data-v="P">P</button></div></div>
+        <div class="field"><h4>MAC</h4><div class="pills" data-m="MAC"><button data-v="X">ND</button><button data-v="L">L</button><button data-v="H">H</button></div></div>
+        <div class="field"><h4>MPR</h4><div class="pills" data-m="MPR"><button data-v="X">ND</button><button data-v="N">N</button><button data-v="L">L</button><button data-v="H">H</button></div></div>
+        <div class="field"><h4>MUI</h4><div class="pills" data-m="MUI"><button data-v="X">ND</button><button data-v="N">N</button><button data-v="R">R</button></div></div>
+        <div class="field"><h4>MC</h4><div class="pills" data-m="MC"><button data-v="X">ND</button><button data-v="H">H</button><button data-v="L">L</button><button data-v="N">N</button></div></div>
+        <div class="field"><h4>MI</h4><div class="pills" data-m="MI"><button data-v="X">ND</button><button data-v="H">H</button><button data-v="L">L</button><button data-v="N">N</button></div></div>
+        <div class="field"><h4>MA</h4><div class="pills" data-m="MA"><button data-v="X">ND</button><button data-v="H">H</button><button data-v="L">L</button><button data-v="N">N</button></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="m0">Vector</h3>
+      <div class="vector-actions">
+        <pre id="vector" class="vector">CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N</pre>
+        <button class="ghost" onclick="copyVector()">Copy</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Severity legend modal -->
+  <div id="legend" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-body card">
+      <div class="row-between">
+        <h3 class="m0">Severity legend</h3>
+        <button class="ghost" onclick="closeLegend()">✕</button>
+      </div>
+      <ul class="legend-list">
+        <li><span class="severity none">None</span> 0.0</li>
+        <li><span class="severity low">Low</span> 0.1–3.9</li>
+        <li><span class="severity medium">Medium</span> 4.0–6.9</li>
+        <li><span class="severity high">High</span> 7.0–8.9</li>
+        <li><span class="severity critical">Critical</span> 9.0–10.0</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
